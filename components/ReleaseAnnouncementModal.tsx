@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 import { useEndpoint } from "./EndpointProvider";
 
-export const CURRENT_UI_VERSION = "1.7.0";
-export const LATEST_FLOCI_BACKEND_VERSION = "2.5.0";
+export const CURRENT_UI_VERSION = "1.8.0";
+export const LATEST_FLOCI_BACKEND_VERSION = "2.6.0";
 
 export function openUiChangelog() {
   if (typeof window !== "undefined") {
