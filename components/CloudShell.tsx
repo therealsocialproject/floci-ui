@@ -11,6 +11,8 @@ import {
   Check,
   Play,
   Loader2,
+  RotateCcw,
+  Box,
 } from "lucide-react";
 import { useEndpoint } from "./EndpointProvider";
 import { useCloudTheme } from "./CloudThemeContext";
@@ -21,27 +23,32 @@ interface ShellEntry {
   output: string;
   exitCode: number;
   durationMs: number;
+  cwdLabel: string;
 }
 
 const QUICK_COMMANDS = [
+  "ls -la",
+  "pwd",
   "health",
-  "services",
   "aws sts get-caller-identity",
   "aws s3 ls",
   "aws ec2 describe-instances",
   "aws cloudtrail lookup-events",
-  "curl /_floci/info",
+  "info",
 ];
 
 const AUTOCOMPLETE_COMMANDS = [
   "help",
   "clear",
+  "ls -la",
+  "pwd",
   "env",
+  "whoami",
+  "uname -a",
   "health",
   "info",
   "services",
-  "curl /_floci/info",
-  "curl /_floci/health",
+  "curl -s $FLOCI_ENDPOINT/_floci/info | jq .",
   "aws sts get-caller-identity",
   "aws s3 ls",
   "aws ec2 describe-instances",
@@ -95,9 +102,30 @@ export function CloudShell() {
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [cwd, setCwd] = useState<string>("");
+  const [homeDir, setHomeDir] = useState<string>("/home/cloudshell");
+  const [shellMode, setShellMode] = useState<"docker" | "local" | null>(null);
+  const [containerName, setContainerName] = useState<string | null>(null);
 
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const envHost = (currentEnvironment?.id || "floci")
+    .toLowerCase()
+    .replace(/[^a-z0-9-]/g, "-");
+
+  const formatCwd = (dir: string, home: string) => {
+    if (!dir || dir === home) return "~";
+    if (dir.startsWith(`${home}/`)) return `~${dir.slice(home.length)}`;
+    return dir;
+  };
+
+  const cwdLabel = formatCwd(cwd, homeDir);
+
+  useEffect(() => {
+    setCwd("");
+    setContainerName(null);
+  }, [currentEnvironment?.id, endpoint]);
 
   const shellTitle =
     cloudMode === "gcp"
@@ -159,14 +187,27 @@ export function CloudShell() {
     setHistoryIdx(-1);
     setInput("");
     setRunning(true);
+    const promptCwdAtRun = cwdLabel;
 
     try {
       const res = await fetch("/api/floci/cloudshell", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ command: trimmed, endpoint }),
+        body: JSON.stringify({
+          command: trimmed,
+          endpoint,
+          envId: currentEnvironment?.id,
+          envName: currentEnvironment?.name,
+          provider: cloudMode,
+          cwd: cwd || undefined,
+        }),
       });
       const data = await res.json();
+      if (data.cwd) setCwd(data.cwd);
+      if (data.homeDir) setHomeDir(data.homeDir);
+      if (data.mode) setShellMode(data.mode);
+      if (data.containerName !== undefined) setContainerName(data.containerName);
+
       setEntries((prev) => [
         ...prev,
         {
@@ -175,6 +216,7 @@ export function CloudShell() {
           output: data.output ?? "",
           exitCode: data.exitCode ?? (res.ok ? 0 : 1),
           durationMs: data.durationMs ?? 0,
+          cwdLabel: promptCwdAtRun,
         },
       ]);
     } catch (e: any) {
@@ -186,6 +228,43 @@ export function CloudShell() {
           output: `Request failed: ${e.message}`,
           exitCode: 1,
           durationMs: 0,
+          cwdLabel: promptCwdAtRun,
+        },
+      ]);
+    } finally {
+      setRunning(false);
+      setTimeout(() => inputRef.current?.focus(), 30);
+    }
+  };
+
+  const resetSandbox = async () => {
+    if (running) return;
+    setRunning(true);
+    try {
+      const res = await fetch("/api/floci/cloudshell", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reset: true,
+          endpoint,
+          envId: currentEnvironment?.id,
+          envName: currentEnvironment?.name,
+          provider: cloudMode,
+        }),
+      });
+      const data = await res.json();
+      if (data.cwd) setCwd(data.cwd);
+      if (data.homeDir) setHomeDir(data.homeDir);
+      if (data.mode) setShellMode(data.mode);
+      if (data.containerName !== undefined) setContainerName(data.containerName);
+      setEntries([
+        {
+          id: Date.now() + Math.random(),
+          command: "reset-sandbox",
+          output: data.output ?? "CloudShell sandbox reset.",
+          exitCode: data.exitCode ?? 0,
+          durationMs: data.durationMs ?? 0,
+          cwdLabel: "~",
         },
       ]);
     } finally {
@@ -248,9 +327,31 @@ export function CloudShell() {
           >
             {isConnected ? `Floci v${health?.version || "2.6.0"}` : "Disconnected"}
           </span>
+          {shellMode && (
+            <span
+              className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[10px] font-mono text-sky-300"
+              title={
+                shellMode === "docker"
+                  ? `Isolated Docker container: ${containerName}`
+                  : "Local bash workspace"
+              }
+            >
+              <Box size={10} />
+              {shellMode === "docker" ? containerName : "local-bash"}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={running}
+            onClick={resetSandbox}
+            className="p-1.5 rounded hover:bg-[#21262d] text-[#8b949e] hover:text-amber-300 cursor-pointer disabled:opacity-40"
+            title="Reset CloudShell container / workspace for this environment"
+          >
+            <RotateCcw size={13} />
+          </button>
           <button
             type="button"
             onClick={() => setEntries([])}
@@ -305,13 +406,12 @@ export function CloudShell() {
         {entries.length === 0 && (
           <div className="text-[#8b949e] space-y-1">
             <div>
-              Welcome to <span className="text-amber-400 font-semibold">{shellTitle}</span> — pre-authenticated against{" "}
+              Welcome to <span className="text-amber-400 font-semibold">{shellTitle}</span> — real Linux shell pre-authenticated against{" "}
               <span className="text-emerald-400">{endpoint}</span>.
             </div>
             <div>
-              Type <span className="text-white">help</span> for supported AWS CLI &amp; emulator commands, use{" "}
-              <span className="text-white">Tab</span> to autocomplete, or press{" "}
-              <span className="text-white">Ctrl+`</span> to toggle this console.
+              Run any Linux or AWS CLI command (<span className="text-white">ls</span>, <span className="text-white">pwd</span>, <span className="text-white">aws s3 ls</span>, <span className="text-white">curl</span>, <span className="text-white">jq</span>, <span className="text-white">python3</span>), type <span className="text-white">help</span>, or press{" "}
+              <span className="text-white">Ctrl+`</span> to toggle.
             </div>
           </div>
         )}
@@ -321,7 +421,7 @@ export function CloudShell() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <span className="text-emerald-400 font-semibold">
-                  {promptPrefix}@floci:~$
+                  {promptPrefix}@{envHost}:{entry.cwdLabel}$
                 </span>
                 <span className="text-white">{entry.command}</span>
               </div>
@@ -374,7 +474,7 @@ export function CloudShell() {
         className="flex items-center gap-2 px-4 py-2.5 bg-[#161b22] border-t border-[#30363d]"
       >
         <span className="font-mono text-xs text-emerald-400 font-semibold shrink-0">
-          {promptPrefix}@floci:~$
+          {promptPrefix}@{envHost}:{cwdLabel}$
         </span>
         <input
           ref={inputRef}
@@ -383,7 +483,7 @@ export function CloudShell() {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={running}
-          placeholder="aws s3 ls  |  aws cloudtrail lookup-events  |  curl /_floci/info  |  help"
+          placeholder="ls -la  |  aws s3 ls  |  aws ec2 describe-instances  |  health  |  help"
           className="flex-1 bg-transparent text-xs font-mono text-white placeholder-[#6e7681] focus:outline-none"
         />
         <button

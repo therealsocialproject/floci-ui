@@ -32,8 +32,12 @@ LABEL io.floci.console.health-unavailable-value="unavailable"
 LABEL io.floci.console.clouds="aws,gcp,az,oci"
 LABEL io.floci.console.url="https://github.com/therealsocialproject/floci-ui"
 
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
+RUN apk add --no-cache bash curl jq git python3 aws-cli docker-cli && \
+    addgroup --system --gid 1001 nodejs && \
+    adduser --system --uid 1001 nextjs && \
+    mkdir -p /home/cloudshell && \
+    chown -R nextjs:nodejs /home/cloudshell && \
+    chmod 777 /home/cloudshell
 
 # Copy standalone build
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
