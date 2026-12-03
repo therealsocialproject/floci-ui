@@ -22,7 +22,9 @@ export default function CloudTrailPage() {
   const { endpoint, isConnected } = useEndpoint();
   const { serviceLabels } = useCloudTheme();
 
+  const [activeTab, setActiveTab] = useState<"trails" | "events">("trails");
   const [trails, setTrails] = useState<any[]>([]);
+  const [events, setEvents] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [inspectResource, setInspectResource] = useState<any>(null);
@@ -45,10 +47,18 @@ export default function CloudTrailPage() {
   const reloadData = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/floci/cloudtrail?endpoint=${encodeURIComponent(endpoint)}`);
-      const data = await res.json();
-      if (res.ok) setTrails(data.trails || []);
-      else notify(data.error || "Failed to load CloudTrail trails", true);
+      const [trailsRes, eventsRes] = await Promise.all([
+        fetch(`/api/floci/cloudtrail?endpoint=${encodeURIComponent(endpoint)}`),
+        fetch(`/api/floci/cloudtrail?endpoint=${encodeURIComponent(endpoint)}&action=events`),
+      ]);
+      const data = await trailsRes.json();
+      const evData = await eventsRes.json().catch(() => ({ events: [] }));
+      if (trailsRes.ok) {
+        setTrails(data.trails || []);
+        setEvents(evData.events || []);
+      } else {
+        notify(data.error || "Failed to load CloudTrail trails", true);
+      }
     } catch (e: any) {
       notify(e.message || "Failed to load CloudTrail trails", true);
     } finally {
@@ -122,6 +132,64 @@ export default function CloudTrailPage() {
         </div>
       </div>
 
+      <div className="flex gap-2 border-b border-line pb-2">
+        <button
+          onClick={() => setActiveTab("trails")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+            activeTab === "trails" ? "bg-primary/15 text-primary" : "text-muted hover:text-foreground"
+          }`}
+        >
+          Audit Trails ({trails.length})
+        </button>
+        <button
+          onClick={() => setActiveTab("events")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+            activeTab === "events" ? "bg-primary/15 text-primary" : "text-muted hover:text-foreground"
+          }`}
+        >
+          Event History — LookupEvents ({events.length})
+        </button>
+      </div>
+
+      {activeTab === "events" ? (
+        <div className="bg-surface border border-line rounded-panel overflow-hidden">
+          <div className="p-4 border-b border-line text-sm font-semibold">
+            Recorded Management Events (Floci v2.6.0 LookupEvents) ({events.length})
+          </div>
+          <table className="w-full text-left text-xs">
+            <thead className="bg-background/50 border-b border-line text-muted uppercase">
+              <tr>
+                <th className="px-4 py-3">Event Name</th>
+                <th className="px-4 py-3">Source</th>
+                <th className="px-4 py-3">Username</th>
+                <th className="px-4 py-3">Time</th>
+                <th className="px-4 py-3 text-right">Inspect</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {events.length === 0 ? (
+                <tr><td colSpan={5} className="px-4 py-8 text-center text-muted">No recorded management events returned yet.</td></tr>
+              ) : (
+                events.map((ev, i) => (
+                  <tr key={ev.EventId || i} className="hover:bg-background/40">
+                    <td className="px-4 py-3 font-medium font-mono text-primary">{ev.EventName || "—"}</td>
+                    <td className="px-4 py-3 font-mono text-muted">{ev.EventSource || "—"}</td>
+                    <td className="px-4 py-3">{ev.Username || "—"}</td>
+                    <td className="px-4 py-3 text-muted">
+                      {ev.EventTime ? new Date(ev.EventTime).toLocaleString() : "—"}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button onClick={() => setInspectResource(ev)} className="p-1.5 rounded bg-background border border-line cursor-pointer">
+                        <Code size={13} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      ) : (
       <div className="bg-surface border border-line rounded-panel overflow-hidden">
         <div className="p-4 border-b border-line text-sm font-semibold">
           Audit Trails ({trails.length})
@@ -193,6 +261,7 @@ export default function CloudTrailPage() {
           </tbody>
         </table>
       </div>
+      )}
 
       {mounted && isCreateOpen &&
         createPortal(

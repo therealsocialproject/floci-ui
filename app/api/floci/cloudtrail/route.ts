@@ -6,6 +6,7 @@ import {
   DeleteTrailCommand,
   StartLoggingCommand,
   StopLoggingCommand,
+  LookupEventsCommand,
 } from "@aws-sdk/client-cloudtrail";
 import { getCloudTrailClient } from "@/lib/floci-client";
 
@@ -15,8 +16,19 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const endpoint = searchParams.get("endpoint") || undefined;
+    const action = searchParams.get("action") || "list";
 
     const client = getCloudTrailClient(endpoint);
+
+    if (action === "events") {
+      try {
+        const res = await client.send(new LookupEventsCommand({ MaxResults: 50 }));
+        return NextResponse.json({ events: res.Events || [] });
+      } catch (e: any) {
+        return NextResponse.json({ events: [], note: e.message });
+      }
+    }
+
     const res = await client.send(new DescribeTrailsCommand({}));
     const rawTrails = res.trailList || [];
 

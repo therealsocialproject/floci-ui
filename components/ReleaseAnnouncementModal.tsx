@@ -129,7 +129,7 @@ export function ReleaseAnnouncementModal() {
                     Floci Web UI Has Been Upgraded!
                   </h2>
                   <p className="text-xs text-muted">
-                    Expanded to 30 emulated cloud service consoles! Added CloudFront, EKS, ElastiCache, ELB v2, ACM, Organizations, and CloudTrail.
+                    Added built-in interactive CloudShell (Ctrl+&#96;), CloudTrail LookupEvents history, and full Floci v2.6.0 support across all 30 consoles.
                   </p>
                 </div>
                 <button
@@ -143,6 +143,41 @@ export function ReleaseAnnouncementModal() {
 
               {/* Feature Highlights Grid */}
               <div className="space-y-3.5">
+                {/* Built-in CloudShell */}
+                <div className="p-4 rounded-panel bg-subtle border border-line flex items-start gap-3.5">
+                  <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
+                    <Zap className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-ink">Built-in CloudShell Console (Ctrl+&#96;)</span>
+                      <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                        New in v1.8.0
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted leading-relaxed">
+                      Toggle an interactive bottom terminal from any page (themed as AWS CloudShell, Google Cloud Shell, Azure Cloud Shell, or OCI Cloud Shell). Run <code>aws</code> CLI commands across all 30 services, probe raw Floci endpoints with <code>curl</code>, use Tab autocomplete, and browse command history.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Floci v2.6.0 & CloudTrail Event History */}
+                <div className="p-4 rounded-panel bg-subtle border border-line flex items-start gap-3.5">
+                  <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-ink">Floci v2.6.0 &amp; CloudTrail LookupEvents</span>
+                      <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        New in v1.8.0
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted leading-relaxed">
+                      Updated version tracking for Floci v2.6.0 and added a live <strong>Event History (LookupEvents)</strong> tab inside the CloudTrail console to inspect recorded management events.
+                    </p>
+                  </div>
+                </div>
                 {/* CloudFront, EKS, ElastiCache & ELB v2 */}
                 <div className="p-4 rounded-panel bg-subtle border border-line flex items-start gap-3.5">
                   <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
@@ -435,30 +470,30 @@ export function ReleaseAnnouncementModal() {
 
               <div className="space-y-3 text-xs">
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">CloudWatch OTLP Metrics &amp; Alarm Controls</span>
+                  <span className="font-bold text-ink">EKS Auto Mode &amp; IRSA</span>
                   <p className="text-muted text-[11px]">
-                    Added native CloudWatch OTLP metrics ingestion plus <code>EnableAlarmActions</code> / <code>DisableAlarmActions</code> controls for threshold alarms.
+                    Full EKS Auto Mode support including ALB/NLB load balancers, IRSA service account credential injection, Karpenter NodeClaims/NodePools, EBS CSI provisioner, and <code>UpdateClusterConfig</code>.
                   </p>
                 </div>
 
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">CloudFormation v2.5 Provisioning</span>
+                  <span className="font-bold text-ink">CloudTrail LookupEvents &amp; CloudFront Multi-Tenant</span>
                   <p className="text-muted text-[11px]">
-                    Expanded resource provisioning with <code>AWS::EFS::FileSystem</code>/MountTarget/AccessPoint, <code>AWS::CloudFormation::StackSet</code>, <code>AWS::EC2::KeyPair</code> (with SSM private keys), Cognito IdPs, and EventBridge V2 buses/subscribers.
+                    CloudTrail now returns recorded management events via <code>LookupEvents</code>, and CloudFront adds Connection Groups and Distribution Tenants for multi-tenant distributions.
                   </p>
                 </div>
 
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">Bedrock, AgentCore &amp; CloudFront KVS</span>
+                  <span className="font-bold text-ink">EMR, Athena Iceberg &amp; DynamoDB</span>
                   <p className="text-muted text-[11px]">
-                    Added Bedrock foundation model &amp; inference profile listing, guardrail resource policies, Bedrock AgentCore harness control plane, and CloudFront KeyValueStore support.
+                    Expanded EMR / EMR on EKS / EMR Serverless (Trino, Spark Connect, Jupyter Enterprise Gateway), Athena Iceberg REST &amp; S3 Tables catalogs, and DynamoDB WarmThroughput &amp; 24h stream retention.
                   </p>
                 </div>
 
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">API Gateway, AppSync &amp; Athena</span>
+                  <span className="font-bold text-ink">Bedrock, ElastiCache &amp; Core Control Plane</span>
                   <p className="text-muted text-[11px]">
-                    Added API Gateway v2 <code>SQS-SendMessage</code> integrations, REST documentation parts, AppSync HTTP/signed AWS data sources, and Athena Hive DDL &amp; named queries.
+                    Added Nova Pro to Bedrock&apos;s model catalog, ElastiCache replica scaling &amp; <code>TestFailover</code>, shared <code>/_floci</code> control-plane contract, and JSONL request logging.
                   </p>
                 </div>
               </div>

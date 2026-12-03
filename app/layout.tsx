@@ -4,6 +4,7 @@ import { EndpointProvider } from "@/components/EndpointProvider";
 import { CloudThemeProvider } from "@/components/CloudThemeContext";
 import { Sidebar, Header } from "@/components/Navbar";
 import { ReleaseAnnouncementModal } from "@/components/ReleaseAnnouncementModal";
+import { CloudShell } from "@/components/CloudShell";
 
 export const metadata: Metadata = {
   title: "Floci Console | Cloud Emulator Dashboard",
@@ -29,6 +30,7 @@ export default function RootLayout({
               </main>
             </div>
             <ReleaseAnnouncementModal />
+            <CloudShell />
           </CloudThemeProvider>
         </EndpointProvider>
       </body>

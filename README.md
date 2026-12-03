@@ -1,6 +1,6 @@
 # Floci Web UI (`floci-ui`)
 
-[![Release](https://img.shields.io/badge/version-v1.7.0-blue.svg)](https://github.com/therealsocialproject/floci-ui/releases)
+[![Release](https://img.shields.io/badge/version-v1.8.0-blue.svg)](https://github.com/therealsocialproject/floci-ui/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Container Image](https://img.shields.io/badge/ghcr.io-therealsocialproject%2Ffloci--ui-blue?logo=docker)](https://github.com/therealsocialproject/floci-ui/pkgs/container/floci-ui)
 
@@ -19,7 +19,7 @@
 * **Google Cloud (`floci-gcp`)**: Port `4588`
 * **Oracle Cloud Infrastructure (`floci-oci`)**: Port `4599`
 
-It offers 1-click cloud provider console switching, themed layouts, comprehensive resource explorers, live management capabilities (create, upload, invoke, test, and delete), **Floci Console Contract v1/v2** sidecar compatibility (`GET /api/health`, `AWS_ENDPOINT_URL`, `/_floci/info`, and `io.floci.console.*` image labels), and real-time observability across **30 emulated cloud services** (targeting Floci v2.5.0+).
+It offers 1-click cloud provider console switching, themed layouts, comprehensive resource explorers, live management capabilities (create, upload, invoke, test, and delete), **Floci Console Contract v1/v2** sidecar compatibility (`GET /api/health`, `AWS_ENDPOINT_URL`, `/_floci/info`, and `io.floci.console.*` image labels), and real-time observability across **30 emulated cloud services** plus a **built-in CloudShell terminal (`Ctrl+\``)** (targeting Floci v2.6.0+).
 
 ### Using as Floci's Built-in Web Console Sidecar (`/_floci/ui`)
 `floci-ui` implements the [Floci Console Contract v1/v2](https://floci.io/floci/ui/console-contract/) with self-describing Docker labels, so you can drop it straight into your Floci container with zero extra configuration:
@@ -164,7 +164,11 @@ Learn more about Floci at [floci.io](https://floci.io) or explore the [Floci Git
 * **Organizations**: Create organizations, OUs, member accounts, inspect SCPs, and close accounts.
 * **CloudTrail**: Create/delete audit trails and start/stop live S3 audit logging.
 
-### 23. Universal Resource Drawer (`ResourceDrawer`)
+### 23. Built-in CloudShell Console (`Ctrl+\``)
+* Toggleable bottom terminal accessible from the header bar on any page, themed per cloud mode (**AWS CloudShell**, **Google Cloud Shell**, **Azure Cloud Shell**, **OCI Cloud Shell**).
+* Execute `aws <service> <operation>` CLI commands across all 30 services, probe raw Floci endpoints with `curl`, use Tab autocomplete, browse `↑/↓` history, and trigger quick commands.
+
+### 24. Universal Resource Drawer (`ResourceDrawer`)
 * Consistent slide-out drawer accessible on every resource across all services.
 * Multiple view modes: **JSON Tree**, **Formatted Properties Table**, and **Raw Text** with one-click clipboard copying.
 

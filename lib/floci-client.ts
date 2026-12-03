@@ -29,6 +29,7 @@ import { ElasticLoadBalancingV2Client } from "@aws-sdk/client-elastic-load-balan
 import { ACMClient } from "@aws-sdk/client-acm";
 import { OrganizationsClient } from "@aws-sdk/client-organizations";
 import { CloudTrailClient } from "@aws-sdk/client-cloudtrail";
+import { STSClient } from "@aws-sdk/client-sts";
 
 import { normalizeEndpointUrl } from "./endpoint-utils";
 
@@ -188,6 +189,10 @@ export function getOrganizationsClient(endpoint?: string): OrganizationsClient {
 
 export function getCloudTrailClient(endpoint?: string): CloudTrailClient {
   return new CloudTrailClient(baseConfig(endpoint));
+}
+
+export function getSTSClient(endpoint?: string): STSClient {
+  return new STSClient(baseConfig(endpoint));
 }
 
 export interface FlociHealthResponse {

@@ -45,11 +45,13 @@ import {
   FileKey2,
   Building2,
   ScrollText,
+  Terminal,
 } from "lucide-react";
 import { useEndpoint, CloudProvider, detectCloudProvider } from "./EndpointProvider";
 import { useCloudTheme } from "./CloudThemeContext";
 import { normalizeEndpointUrl } from "@/lib/endpoint-utils";
 import { openUiChangelog } from "./ReleaseAnnouncementModal";
+import { toggleCloudShell } from "./CloudShell";
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -156,10 +158,10 @@ export function Sidebar() {
           type="button"
           onClick={openUiChangelog}
           className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors flex items-center gap-1 cursor-pointer"
-          title="What's New in v1.7.0 (Click to view changelog)"
+          title="What's New in v1.8.0 (Click to view changelog)"
         >
           <Sparkles size={10} />
-          <span>v1.7.0</span>
+          <span>v1.8.0</span>
         </button>
       </div>
     </aside>
@@ -465,6 +467,15 @@ export function Header() {
       <span className="header-region">
         {branding.scopeValue}
       </span>
+
+      <button
+        onClick={toggleCloudShell}
+        className="header-icon"
+        title="Open CloudShell (Ctrl+`)"
+        aria-label="Open CloudShell"
+      >
+        <Terminal size={18} />
+      </button>
 
       <button
         onClick={() => checkHealth()}
