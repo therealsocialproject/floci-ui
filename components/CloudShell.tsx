@@ -98,7 +98,7 @@ export function CloudShell() {
   const [isMaximized, setIsMaximized] = useState(false);
   const [input, setInput] = useState("");
   const [running, setRunning] = useState(false);
-  const [entries, setEntries] = useState<ShellEntry[]>([]);
+  const [entriesByEnv, setEntriesByEnv] = useState<Record<string, ShellEntry[]>>({});
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -109,6 +109,16 @@ export function CloudShell() {
 
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const envKey = `${currentEnvironment?.id || "default"}:${endpoint}`;
+  const entries = entriesByEnv[envKey] || [];
+  const setEntries = (updater: ShellEntry[] | ((prev: ShellEntry[]) => ShellEntry[])) => {
+    setEntriesByEnv((prevMap) => {
+      const current = prevMap[envKey] || [];
+      const next = typeof updater === "function" ? updater(current) : updater;
+      return { ...prevMap, [envKey]: next };
+    });
+  };
 
   const envHost = (currentEnvironment?.id || "floci")
     .toLowerCase()
@@ -124,8 +134,11 @@ export function CloudShell() {
 
   useEffect(() => {
     setCwd("");
+    setShellMode(null);
     setContainerName(null);
-  }, [currentEnvironment?.id, endpoint]);
+    setInput("");
+    setHistoryIdx(-1);
+  }, [envKey]);
 
   const shellTitle =
     cloudMode === "gcp"
