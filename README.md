@@ -1,6 +1,6 @@
 # Floci Web UI (`floci-ui`)
 
-[![Release](https://img.shields.io/badge/version-v1.8.0-blue.svg)](https://github.com/therealsocialproject/floci-ui/releases)
+[![Release](https://img.shields.io/badge/version-v1.9.0-blue.svg)](https://github.com/therealsocialproject/floci-ui/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Container Image](https://img.shields.io/badge/ghcr.io-therealsocialproject%2Ffloci--ui-blue?logo=docker)](https://github.com/therealsocialproject/floci-ui/pkgs/container/floci-ui)
 
@@ -19,7 +19,7 @@
 * **Google Cloud (`floci-gcp`)**: Port `4588`
 * **Oracle Cloud Infrastructure (`floci-oci`)**: Port `4599`
 
-It offers 1-click cloud provider console switching, themed layouts, comprehensive resource explorers, live management capabilities (create, upload, invoke, test, and delete), **Floci Console Contract v1/v2** sidecar compatibility (`GET /api/health`, `AWS_ENDPOINT_URL`, `/_floci/info`, and `io.floci.console.*` image labels), and real-time observability across **30 emulated cloud services** plus a **built-in CloudShell terminal (`Ctrl+\``)** (targeting Floci v2.6.0+).
+It offers 1-click cloud provider console switching, themed layouts, comprehensive resource explorers, live management capabilities (create, upload, invoke, test, and delete), **Floci Console Contract v1/v2** sidecar compatibility (`GET /api/health`, `AWS_ENDPOINT_URL`, `/_floci/info`, and `io.floci.console.*` image labels), and real-time observability across **30 emulated cloud services** plus a **built-in CloudShell terminal (`Ctrl+\``)** (targeting Floci v2.7.0+).
 
 ### Using as Floci's Built-in Web Console Sidecar (`/_floci/ui`)
 `floci-ui` implements the [Floci Console Contract v1/v2](https://floci.io/floci/ui/console-contract/) with self-describing Docker labels, so you can drop it straight into your Floci container with zero extra configuration:

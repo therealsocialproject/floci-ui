@@ -338,7 +338,7 @@ export function CloudShell() {
                 : "bg-rose-500/15 text-rose-400"
             }`}
           >
-            {isConnected ? `Floci v${health?.version || "2.6.0"}` : "Disconnected"}
+            {isConnected ? `Floci v${health?.version || "2.7.0"}` : "Disconnected"}
           </span>
           {shellMode && (
             <span

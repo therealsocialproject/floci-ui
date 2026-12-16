@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 import { useEndpoint } from "./EndpointProvider";
 
-export const CURRENT_UI_VERSION = "1.8.0";
-export const LATEST_FLOCI_BACKEND_VERSION = "2.6.0";
+export const CURRENT_UI_VERSION = "1.9.0";
+export const LATEST_FLOCI_BACKEND_VERSION = "2.7.0";
 
 export function openUiChangelog() {
   if (typeof window !== "undefined") {
@@ -129,7 +129,7 @@ export function ReleaseAnnouncementModal() {
                     Floci Web UI Has Been Upgraded!
                   </h2>
                   <p className="text-xs text-muted">
-                    Added built-in interactive CloudShell (Ctrl+&#96;), CloudTrail LookupEvents history, and full Floci v2.6.0 support across all 30 consoles.
+                    Upgraded to Floci v2.7.0 support and container-backed isolated CloudShell sandboxes per environment across all 30 consoles.
                   </p>
                 </div>
                 <button
@@ -143,20 +143,20 @@ export function ReleaseAnnouncementModal() {
 
               {/* Feature Highlights Grid */}
               <div className="space-y-3.5">
-                {/* Built-in CloudShell */}
+                {/* Floci v2.7.0 & Container-Backed CloudShell */}
                 <div className="p-4 rounded-panel bg-subtle border border-line flex items-start gap-3.5">
                   <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
                     <Zap className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-ink">Built-in CloudShell Console (Ctrl+&#96;)</span>
+                      <span className="text-xs font-bold text-ink">Floci v2.7.0 &amp; Container-Backed CloudShell (Ctrl+&#96;)</span>
                       <span className="px-1.5 py-0.2 rounded text-[9px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        New in v1.8.0
+                        New in v1.9.0
                       </span>
                     </div>
                     <p className="text-xs text-muted leading-relaxed">
-                      Toggle an interactive bottom terminal from any page (themed as AWS CloudShell, Google Cloud Shell, Azure Cloud Shell, or OCI Cloud Shell). Run <code>aws</code> CLI commands across all 30 services, probe raw Floci endpoints with <code>curl</code>, use Tab autocomplete, and browse command history.
+                      Full compatibility and version tracking for <strong>Floci v2.7.0</strong>, plus real isolated Linux Docker containers per environment in CloudShell (<code>bash</code>, <code>aws</code> CLI, <code>curl</code>, <code>jq</code>, <code>git</code>, <code>python3</code>) with automatic session isolation on environment switch and 1-click sandbox reset.
                     </p>
                   </div>
                 </div>
@@ -470,30 +470,23 @@ export function ReleaseAnnouncementModal() {
 
               <div className="space-y-3 text-xs">
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">EKS Auto Mode &amp; IRSA</span>
+                  <span className="font-bold text-ink">EMR, Flink, Trino, Presto &amp; HBase</span>
                   <p className="text-muted text-[11px]">
-                    Full EKS Auto Mode support including ALB/NLB load balancers, IRSA service account credential injection, Karpenter NodeClaims/NodePools, EBS CSI provisioner, and <code>UpdateClusterConfig</code>.
+                    Major EMR expansion adding Flink steps &amp; history server, Trino/PrestoDB workers, HBase + ZooKeeper + Phoenix Query Server, Apache Livy, managed scaling auto-resize, and CloudWatch cluster metrics.
                   </p>
                 </div>
 
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">CloudTrail LookupEvents &amp; CloudFront Multi-Tenant</span>
+                  <span className="font-bold text-ink">EventBridge v2, Bedrock CLI &amp; Athena</span>
                   <p className="text-muted text-[11px]">
-                    CloudTrail now returns recorded management events via <code>LookupEvents</code>, and CloudFront adds Connection Groups and Distribution Tenants for multi-tenant distributions.
+                    EventBridge v2 JSONata transformers, Avro/Protobuf decoding, deduplication &amp; bus policies; Bedrock Runtime local CLI backend (<code>Converse</code>, <code>InvokeModel</code>, streaming &amp; <code>CountTokens</code>); and Athena on <code>floci-duck 1.1.0</code>.
                   </p>
                 </div>
 
                 <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">EMR, Athena Iceberg &amp; DynamoDB</span>
+                  <span className="font-bold text-ink">CloudWatch OTel, EC2, EKS &amp; CloudFormation</span>
                   <p className="text-muted text-[11px]">
-                    Expanded EMR / EMR on EKS / EMR Serverless (Trino, Spark Connect, Jupyter Enterprise Gateway), Athena Iceberg REST &amp; S3 Tables catalogs, and DynamoDB WarmThroughput &amp; 24h stream retention.
-                  </p>
-                </div>
-
-                <div className="p-3 bg-subtle rounded-panel border border-line space-y-1">
-                  <span className="font-bold text-ink">Bedrock, ElastiCache &amp; Core Control Plane</span>
-                  <p className="text-muted text-[11px]">
-                    Added Nova Pro to Bedrock&apos;s model catalog, ElastiCache replica scaling &amp; <code>TestFailover</code>, shared <code>/_floci</code> control-plane contract, and JSONL request logging.
+                    CloudWatch OTel enrichment &amp; resource metrics, EC2/EKS/CloudFormation route &amp; rollback enhancements, API Gateway REST resource policy evaluation, and DynamoDB/ElastiCache/CloudFront/ELB v2 upgrades.
                   </p>
                 </div>
               </div>
