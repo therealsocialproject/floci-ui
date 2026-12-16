@@ -36,7 +36,7 @@ services:
       FLOCI_SERVICES_UI_IMAGE: ghcr.io/therealsocialproject/floci-ui:latest
 ```
 
-Learn more about Floci at [floci.io](https://floci.io) or explore the [Floci GitHub organization](https://github.com/floci-io).
+Learn more about Floci at [floci.io](https://floci.io) or explore the [Floci GitHub organization](https://github.com/floci-io). To enable isolated per-environment CloudShell containers when running standalone, mount `/var/run/docker.sock` into the `floci-ui` container.
 
 ---
 
