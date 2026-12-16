@@ -5,7 +5,7 @@
   "description": "Modern Web UI and Management Dashboard for Floci Cloud Emulator",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ 2>/dev/null || true",
+    "build": "next build && mkdir -p .next/standalone/.next && cp -r .next/static .next/standalone/.next/ && (cp -r public .next/standalone/ 2>/dev/null || true)",
     "start": "PORT=3000 node .next/standalone/server.js",
     "lint": "next lint"
   },

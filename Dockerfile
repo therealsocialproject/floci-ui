@@ -1,5 +1,5 @@
 # Multi-stage Dockerfile for Floci Web UI
-FROM node:22.23.4-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS builder
 WORKDIR /app
 
 # Enforce CVE-2026-111497 (Node2Shell) minimum patched Node.js runtime
